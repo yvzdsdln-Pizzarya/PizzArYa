@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PizzArYa — Pizza · Meyhane · Müzik</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0804;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --ember: #d4542a;
+    --smoke: #1e1a14;
+    --mist: #2e2820;
+    --text-soft: #9a8f7e;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor { width: 10px; height: 10px; background: var(--gold); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transition: transform 0.15s ease, width 0.2s, height 0.2s; transform: translate(-50%,-50%); }
+  .cursor-ring { width: 36px; height: 36px; border: 1px solid rgba(201,168,76,0.5); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform 0.35s ease; }
+
+  /* LANG SWITCHER */
+  .lang-bar { position: fixed; top: 0; right: 0; z-index: 200; padding: 10px 18px; display: flex; gap: 0; }
+  .lang-btn { background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; padding: 8px 14px; color: var(--text-soft); transition: color .2s; border-bottom: 1px solid transparent; }
+  .lang-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .lang-btn:hover { color: var(--cream); }
+
+  /* i18n */
+  [data-lang="tr"] .en { display: none; }
+  [data-lang="en"] .tr { display: none; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid transparent; transition: background 0.4s, border-color 0.4s; }
+  nav.scrolled { background: rgba(10,8,4,0.95); backdrop-filter: blur(12px); border-color: var(--border); }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.12em; color: var(--gold); text-decoration: none; text-transform: none; }
+  .nav-logo .p1 { color: var(--ember); }
+  .nav-logo .p2 { color: var(--gold); }
+  .nav-logo .p3 { color: var(--cream); }
+  .nav-links { display: flex; gap: 32px; list-style: none; margin-right: 90px; }
+  .nav-links a { color: var(--cream); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.7; transition: opacity 0.2s, color 0.2s; }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-cta { background: var(--gold); color: var(--black) !important; opacity: 1 !important; padding: 10px 22px; font-weight: 500; letter-spacing: 0.12em; transition: background 0.2s !important; }
+  .nav-cta:hover { background: var(--ember) !important; color: var(--cream) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+  .hamburger span { width: 24px; height: 1px; background: var(--cream); display: block; transition: 0.3s; }
+
+  /* HERO */
+  #hero { height: 100vh; min-height: 700px; position: relative; display: flex; align-items: center; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 40%, rgba(212,84,42,0.18) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.12) 0%, transparent 50%), linear-gradient(135deg, #0a0804 0%, #1a1208 50%, #0e0b06 100%); }
+  .hero-grain { position: absolute; inset: 0; opacity: 0.04; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 200px 200px; }
+  .hero-lines { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(201,168,76,0.04) 80px), repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(201,168,76,0.03) 80px); }
+  .hero-content { position: relative; z-index: 2; padding: 0 48px; max-width: 900px; }
+  .hero-eyebrow { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; display: flex; align-items: center; gap: 16px; opacity: 0; animation: fadeUp 0.8s 0.3s forwards; }
+  .hero-eyebrow::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(5rem, 12vw, 11rem); line-height: 0.9; letter-spacing: 0.02em; color: var(--cream); opacity: 0; animation: fadeUp 0.9s 0.5s forwards; }
+  .hero-title .p1 { color: var(--ember); }
+  .hero-title .p2 { color: var(--gold); }
+  .hero-title .p3 { color: var(--cream); }
+  .hero-title em { color: var(--gold); font-style: normal; }
+  .hero-title .outline { -webkit-text-stroke: 1px rgba(201,168,76,0.5); color: transparent; }
+  .hero-sub { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1rem, 2vw, 1.25rem); color: var(--text-soft); margin-top: 24px; margin-bottom: 48px; max-width: 500px; opacity: 0; animation: fadeUp 0.9s 0.7s forwards; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.9s 0.9s forwards; }
+  .btn-primary { background: var(--ember); color: var(--cream); padding: 16px 36px; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; text-decoration: none; border: none; cursor: pointer; transition: background 0.25s, transform 0.2s; display: inline-block; }
+  .btn-primary:hover { background: #b8431b; transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--cream); padding: 16px 36px; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; text-decoration: none; border: 1px solid rgba(245,240,232,0.3); cursor: pointer; transition: border-color 0.25s, color 0.25s, transform 0.2s; display: inline-block; }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+  .hero-tags { position: absolute; bottom: 48px; right: 48px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; animation: fadeLeft 1s 1.2s forwards; }
+  .hero-tag { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-soft); display: flex; align-items: center; gap: 10px; }
+  .hero-tag span { color: var(--gold); }
+  .scroll-indicator { position: absolute; bottom: 40px; left: 48px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; animation: fadeUp 1s 1.4s forwards; }
+  .scroll-indicator p { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-soft); }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2s infinite; }
+
+  /* SECTIONS SHARED */
+  section { padding: 120px 48px; }
+  .section-label { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .section-label::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 6vw, 6rem); line-height: 0.95; letter-spacing: 0.02em; margin-bottom: 24px; }
+  .section-body { font-size: 1rem; line-height: 1.8; color: var(--text-soft); max-width: 520px; }
+
+  /* CONCEPT */
+  #concept { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .concept-visual { position: relative; height: 600px; }
+  .concept-card { position: absolute; background: var(--smoke); border: 1px solid var(--border); padding: 40px; }
+  .concept-card.main { inset: 0 60px 60px 0; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to top, rgba(10,8,4,0.9) 30%, transparent 70%), radial-gradient(ellipse at 30% 30%, rgba(212,84,42,0.15), transparent 60%), var(--smoke); overflow: hidden; }
+  .concept-card.main::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(201,168,76,0.03) 20px, rgba(201,168,76,0.03) 21px); }
+  .concept-card.accent { bottom: 0; right: 0; width: 220px; height: 180px; background: var(--gold); color: var(--black); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .concept-stat { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; line-height: 1; }
+  .concept-stat-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; margin-top: 4px; }
+  .card-badge { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .card-headline { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-style: italic; color: var(--cream); position: relative; z-index: 1; }
+
+  /* PILLARS */
+  #pillars { background: var(--smoke); padding: 100px 48px; }
+  .pillars-header { max-width: 600px; margin: 0 auto 80px; text-align: center; }
+  .pillars-header .section-label { justify-content: center; }
+  .pillars-header .section-label::before { display: none; }
+  .pillars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .pillar { background: var(--mist); padding: 60px 40px; position: relative; overflow: hidden; transition: transform 0.4s; }
+  .pillar:hover { transform: translateY(-8px); z-index: 1; }
+  .pillar::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+  .pillar:hover::before { transform: scaleX(1); }
+  .pillar-icon { font-size: 2.5rem; margin-bottom: 32px; display: block; }
+  .pillar-num { position: absolute; top: 24px; right: 32px; font-family: 'Bebas Neue', sans-serif; font-size: 5rem; color: rgba(201,168,76,0.07); line-height: 1; pointer-events: none; }
+  .pillar-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.05em; margin-bottom: 16px; color: var(--cream); }
+  .pillar-desc { font-size: 0.9rem; line-height: 1.8; color: var(--text-soft); margin-bottom: 32px; }
+  .pillar-link { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: gap 0.2s; }
+  .pillar-link:hover { gap: 14px; }
+
+  /* MENU */
+  #menu { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .menu-sticky { position: sticky; top: 120px; }
+  .menu-tabs { display: flex; gap: 0; margin-top: 40px; border-bottom: 1px solid var(--border); }
+  .menu-tab { padding: 12px 24px; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-soft); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.2s, border-color 0.2s; background: none; border-top: none; border-left: none; border-right: none; font-family: 'DM Sans', sans-serif; }
+  .menu-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .menu-items { padding-top: 24px; }
+  .menu-category { margin-bottom: 40px; display: none; }
+  .menu-category.active { display: block; }
+  .menu-cat-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.1rem; color: var(--text-soft); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .menu-item { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0; border-bottom: 1px solid rgba(201,168,76,0.08); }
+  .menu-item:last-child { border-bottom: none; }
+  .item-info { flex: 1; }
+  .item-name { font-size: 0.95rem; font-weight: 500; color: var(--cream); margin-bottom: 4px; }
+  .item-desc { font-size: 0.8rem; color: var(--text-soft); }
+  .item-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--gold); margin-left: 24px; white-space: nowrap; }
+  .item-badge { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; background: var(--ember); color: var(--cream); padding: 2px 8px; margin-left: 8px; vertical-align: middle; }
+  .menu-cta-block { margin-top: 40px; padding: 32px; background: var(--smoke); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .menu-cta-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.1rem; }
+
+  /* EVENTS */
+  #events { background: var(--black); padding: 120px 0; overflow: hidden; }
+  .events-inner { padding: 0 48px; }
+  .events-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; gap: 24px; }
+  .dj-marquee { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 20px 0; margin-bottom: 60px; }
+  .dj-marquee-track { display: flex; gap: 60px; white-space: nowrap; animation: marquee 20s linear infinite; }
+  .dj-marquee-track span { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.15em; color: var(--text-soft); flex-shrink: 0; }
+  .dj-marquee-track span em { color: var(--gold); font-style: normal; }
+  .events-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2px; }
+  .event-featured { background: var(--smoke); padding: 60px; position: relative; overflow: hidden; }
+  .event-featured::before { content: ''; position: absolute; top: -80px; right: -80px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(212,84,42,0.2), transparent 70%); }
+  .event-date { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; line-height: 1; color: var(--gold); margin-bottom: 8px; }
+  .event-month { font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-soft); margin-bottom: 24px; }
+  .event-name { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; line-height: 1; margin-bottom: 12px; }
+  .event-desc { font-size: 0.9rem; line-height: 1.7; color: var(--text-soft); margin-bottom: 32px; max-width: 420px; }
+  .event-meta { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+  .event-meta-item { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-soft); }
+  .event-meta-item strong { color: var(--cream); display: block; margin-bottom: 2px; }
+  .event-list { background: var(--mist); }
+  .event-item { padding: 28px 32px; border-bottom: 1px solid rgba(201,168,76,0.1); cursor: pointer; transition: background 0.2s; position: relative; }
+  .event-item:hover { background: var(--smoke); }
+  .event-item:last-child { border-bottom: none; }
+  .event-item-date { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .event-item-name { font-weight: 500; margin-bottom: 4px; }
+  .event-item-type { font-size: 0.78rem; color: var(--text-soft); }
+
+  /* DJ PROFILE */
+  #dj-profile { padding: 120px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+  .dj-visual { position: relative; height: 560px; }
+  .dj-card-bg { position: absolute; inset: 40px 0 0 40px; background: var(--smoke); border: 1px solid var(--border); }
+  .dj-card-main { position: absolute; inset: 0 40px 40px 0; background: linear-gradient(135deg, var(--mist), var(--smoke)); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; overflow: hidden; }
+  .dj-card-main::after { content: 'DJ'; position: absolute; top: -20px; right: -10px; font-family: 'Bebas Neue', sans-serif; font-size: 12rem; color: rgba(201,168,76,0.05); line-height: 1; pointer-events: none; }
+  .vinyl-icon { position: absolute; top: 32px; left: 32px; width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; animation: spin 8s linear infinite; }
+  .vinyl-inner { width: 24px; height: 24px; border-radius: 50%; background: var(--gold); opacity: 0.7; }
+  .dj-name { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--gold); }
+  .dj-role { font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-soft); margin-bottom: 8px; }
+  .dj-genres { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .genre-tag { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 12px; border: 1px solid var(--border); color: var(--text-soft); }
+  .dj-highlight { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 40px; margin-bottom: 40px; }
+  .dj-stat { background: var(--smoke); padding: 24px; text-align: center; border: 1px solid var(--border); }
+  .dj-stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--gold); }
+  .dj-stat-lbl { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-soft); }
+
+  /* RESERVATION */
+  #rezervasyon { background: var(--smoke); padding: 100px 48px; }
+  .rezv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+  .rezv-perks { margin-top: 48px; display: flex; flex-direction: column; gap: 20px; }
+  .rezv-perk { display: flex; gap: 20px; align-items: flex-start; }
+  .rezv-perk-icon { color: var(--gold); font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+  .rezv-perk-text strong { display: block; font-size: 0.9rem; margin-bottom: 4px; }
+  .rezv-perk-text span { font-size: 0.82rem; color: var(--text-soft); }
+  .rezv-form { background: var(--mist); padding: 48px; border: 1px solid var(--border); }
+  .form-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; margin-bottom: 32px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-soft); }
+  .form-input, .form-select, .form-textarea { background: var(--smoke); border: 1px solid var(--border); color: var(--cream); padding: 14px 16px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; width: 100%; transition: border-color 0.2s; -webkit-appearance: none; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+  .form-select option { background: var(--smoke); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-btn { width: 100%; margin-top: 24px; background: var(--ember); color: var(--cream); border: none; padding: 18px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; transition: background 0.25s; }
+  .form-btn:hover { background: #b8431b; }
+  .form-note { font-size: 0.72rem; color: var(--text-soft); margin-top: 16px; text-align: center; }
+
+  /* ONLINE ORDER */
+  #siparis { padding: 120px 48px; }
+  .siparis-header { max-width: 700px; margin: 0 auto 80px; text-align: center; }
+  .siparis-header .section-label { justify-content: center; }
+  .siparis-header .section-label::before { display: none; }
+  .order-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; margin-bottom: 60px; }
+  .order-step { background: var(--smoke); padding: 40px 32px; position: relative; border: 1px solid transparent; transition: border-color 0.3s; }
+  .order-step:hover { border-color: var(--border); }
+  .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; color: rgba(201,168,76,0.12); position: absolute; top: 16px; right: 20px; line-height: 1; pointer-events: none; }
+  .step-icon { font-size: 1.8rem; margin-bottom: 20px; display: block; }
+  .step-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; margin-bottom: 10px; }
+  .step-desc { font-size: 0.82rem; line-height: 1.7; color: var(--text-soft); }
+  .order-promo { background: linear-gradient(135deg, var(--ember), #a33520); padding: 60px; display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; position: relative; overflow: hidden; }
+  .order-promo::before { content: '%15'; position: absolute; right: -20px; top: -30px; font-family: 'Bebas Neue', sans-serif; font-size: 10rem; color: rgba(255,255,255,0.07); line-height: 1; pointer-events: none; }
+  .promo-text strong { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 2rem; margin-bottom: 8px; }
+  .promo-text p { font-size: 0.9rem; opacity: 0.8; }
+  .btn-white { background: var(--cream); color: var(--ember); padding: 16px 36px; font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500; text-decoration: none; border: none; cursor: pointer; display: inline-block; transition: background 0.2s, transform 0.2s; white-space: nowrap; flex-shrink: 0; }
+  .btn-white:hover { background: white; transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer { background: var(--smoke); border-top: 1px solid var(--border); padding: 80px 48px 40px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 0.12em; text-decoration: none; display: block; margin-bottom: 16px; line-height: 1; text-transform: none; }
+  .footer-logo .p1 { color: var(--ember); }
+  .footer-logo .p2 { color: var(--gold); }
+  .footer-logo .p3 { color: var(--cream); }
+  .footer-tagline { font-family: 'Playfair Display', serif; font-style: italic; color: var(--text-soft); margin-bottom: 24px; }
+  .social-links { display: flex; gap: 12px; }
+  .social-link { width: 40px; height: 40px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-soft); text-decoration: none; font-size: 0.9rem; transition: border-color 0.2s, color 0.2s; }
+  .social-link:hover { border-color: var(--gold); color: var(--gold); }
+  .footer-col-title { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a { color: var(--text-soft); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--cream); }
+  .footer-address { font-size: 0.85rem; line-height: 1.8; color: var(--text-soft); }
+  .footer-bottom { border-top: 1px solid var(--border); padding-top: 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .footer-copy { font-size: 0.75rem; color: var(--text-soft); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeLeft { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.3; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.1); } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 80px 24px; }
+    #concept, #menu, #dj-profile, .rezv-grid { grid-template-columns: 1fr; gap: 40px; }
+    .pillars-grid, .events-grid, .order-steps { grid-template-columns: 1fr; }
+    .hero-content { padding: 0 24px; }
+    .hero-tags, .scroll-indicator { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .events-inner { padding: 0 24px; }
+    .concept-visual { height: 400px; }
+    .lang-bar { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LANG SWITCHER -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('tr')">TR</button>
+  <button class="lang-btn" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <span class="p1">Pizz</span><span class="p2">Ar</span><span class="p3">Ya</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#concept"><span class="tr">Hikayemiz</span><span class="en">Our Story</span></a></li>
+    <li><a href="#menu"><span class="tr">Menü</span><span class="en">Menu</span></a></li>
+    <li><a href="#events"><span class="tr">Etkinlikler</span><span class="en">Events</span></a></li>
+    <li><a href="#dj-profile">DJ</a></li>
+    <li><a href="#siparis"><span class="tr">Sipariş</span><span class="en">Order</span></a></li>
+    <li><a href="#rezervasyon" class="nav-cta"><span class="tr">Rezervasyon</span><span class="en">Reserve</span></a></li>
+  </ul>
+  <button class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">
+      <span class="tr">Florida'nın En İyi Akdeniz Deneyimi</span>
+      <span class="en">Florida's Best Mediterranean Experience</span>
+    </p>
+    <h1 class="hero-title">
+      <span class="p1">Pizz</span><span class="p2">Ar</span><span class="p3">Ya</span><br>
+      <span class="outline"><span class="tr">MEYHANE</span><span class="en">TAVERNA</span></span><br>
+      <em><span class="tr">MÜZİK</span><span class="en">MUSIC</span></em>
+    </h1>
+    <p class="hero-sub">
+      <span class="tr">Üç dünya, bir çatı altında. Otantik lezzetler, canlı müzik ve unutulmaz geceler.</span>
+      <span class="en">Three worlds, one roof. Authentic flavours, live music and unforgettable nights.</span>
+    </p>
+    <div class="hero-actions">
+      <a href="#rezervasyon" class="btn-primary">
+        <span class="tr">Masa Rezervasyonu</span>
+        <span class="en">Reserve a Table</span>
+      </a>
+      <a href="#siparis" class="btn-ghost">
+        <span class="tr">Online Sipariş Ver</span>
+        <span class="en">Order Online</span>
+      </a>
+    </div>
+  </div>
+  <div class="hero-tags">
+    <div class="hero-tag">
+      <span class="tr">Açık</span><span class="en">Open</span>
+      <span><span class="tr">Sal–Paz · 12:00–02:00</span><span class="en">Tue–Sun · 12pm–2am</span></span>
+    </div>
+    <div class="hero-tag"><span>Miami, FL</span></div>
+    <div class="hero-tag">
+      <span class="tr">DJ Geceleri</span><span class="en">DJ Nights</span>
+      <span><span class="tr">Cum · Cts · Paz</span><span class="en">Fri · Sat · Sun</span></span>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <p><span class="tr">Keşfet</span><span class="en">Discover</span></p>
+  </div>
+</section>
+
+<!-- ABOUT / CONCEPT -->
+<section id="concept">
+  <div class="concept-visual">
+    <div class="concept-card main">
+      <div class="card-badge">Est. 2019 · Miami</div>
+      <div class="card-headline">
+        <span class="tr">Doğu'nun ruhu,<br>Akdeniz'in sofrası</span>
+        <span class="en">The soul of the East,<br>the table of the Mediterranean</span>
+      </div>
+    </div>
+    <div class="concept-card accent">
+      <div class="concept-stat">500+</div>
+      <div class="concept-stat-label">
+        <span class="tr">Mutlu Misafir</span>
+        <span class="en">Happy Guests</span>
+      </div>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="section-label">
+      <span class="tr">Hikayemiz</span>
+      <span class="en">Our Story</span>
+    </div>
+    <h2 class="section-title">
+      <span class="tr">Tek Bir Yerde<br>Her Şey</span>
+      <span class="en">Everything<br>In One Place</span>
+    </h2>
+    <p class="section-body">
+      <span class="tr">PizzArYa, Istanbul'un meyhane kültürünü Miami'nin canlı ruhuna taşıyan bir deneyim mekânıdır. Odun ateşinde pişen pizzalar, rakı masaları, Balkan ve Akdeniz ezgileri...</span>
+      <span class="en">PizzArYa brings Istanbul's meyhane culture to the vibrant spirit of Miami. Wood-fired pizzas, raki tables, Balkan and Mediterranean melodies...</span>
+    </p>
+    <p class="section-body" style="margin-top: 16px;">
+      <span class="tr">Her akşam üst üste katmanlanan tatlar, sesler ve anların buluşma noktası.</span>
+      <span class="en">Each evening, a meeting point of layered flavours, sounds and unforgettable moments.</span>
+    </p>
+    <div style="display:flex; gap: 16px; margin-top: 48px; flex-wrap: wrap;">
+      <a href="#menu" class="btn-primary">
+        <span class="tr">Menüyü Keşfet</span>
+        <span class="en">Explore the Menu</span>
+      </a>
+      <a href="#events" class="btn-ghost">
+        <span class="tr">Bu Haftanın Etkinlikleri</span>
+        <span class="en">This Week's Events</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="pillars-header reveal">
+    <div class="section-label">
+      <span class="tr">Ne Sunuyoruz</span>
+      <span class="en">What We Offer</span>
+    </div>
+    <h2 class="section-title" style="text-align:center">
+      <span class="tr">Üç Dünya,<br>Bir Çatı</span>
+      <span class="en">Three Worlds,<br>One Roof</span>
+    </h2>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar reveal">
+      <span class="pillar-num">01</span>
+      <span class="pillar-icon">🍕</span>
+      <h3 class="pillar-title">
+        <span class="tr">Odun Fırını Pizza</span>
+        <span class="en">Wood-Fired Pizza</span>
+      </h3>
+      <p class="pillar-desc">
+        <span class="tr">Naples tekniği, Akdeniz malzemeleri. İnce hamur, taze mozzarella, gerçek tütün aroması. Her pizza bir usta işi.</span>
+        <span class="en">Neapolitan technique, Mediterranean ingredients. Thin crust, fresh mozzarella, real wood-smoke aroma. Every pizza a masterpiece.</span>
+      </p>
+      <a href="#menu" class="pillar-link">
+        <span class="tr">Menüyü Gör →</span>
+        <span class="en">See Menu →</span>
+      </a>
+    </div>
+    <div class="pillar reveal" style="transition-delay: 0.15s">
+      <span class="pillar-num">02</span>
+      <span class="pillar-icon">🥃</span>
+      <h3 class="pillar-title">
+        <span class="tr">Meyhane Sofrası</span>
+        <span class="en">Taverna Table</span>
+      </h3>
+      <p class="pillar-desc">
+        <span class="tr">Zeytinyağlılar, deniz ürünleri meze, kuzu kavurma. Rakı sofrasının ritmine göre seçilmiş içki listesi.</span>
+        <span class="en">Olive-oil dishes, seafood meze, braised lamb. A drinks list curated to the rhythm of the raki table.</span>
+      </p>
+      <a href="#menu" class="pillar-link">
+        <span class="tr">Mezeleri Gör →</span>
+        <span class="en">See Meze →</span>
+      </a>
+    </div>
+    <div class="pillar reveal" style="transition-delay: 0.3s">
+      <span class="pillar-num">03</span>
+      <span class="pillar-icon">🎧</span>
+      <h3 class="pillar-title">
+        <span class="tr">DJ & Canlı Müzik</span>
+        <span class="en">DJ & Live Music</span>
+      </h3>
+      <p class="pillar-desc">
+        <span class="tr">Türk pop, Balkan ritimleri, Latin groove ve 80s klasikleri. Her Cuma, Cumartesi ve Pazar geceleri sahne canlı.</span>
+        <span class="en">Turkish pop, Balkan rhythms, Latin groove and 80s classics. Live every Friday, Saturday and Sunday night.</span>
+      </p>
+      <a href="#events" class="pillar-link">
+        <span class="tr">Program Gör →</span>
+        <span class="en">See Schedule →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" style="padding-top: 120px; padding-bottom: 120px; padding-left: 48px; padding-right: 48px;">
+  <div class="reveal" style="margin-bottom: 20px;">
+    <div class="section-label">
+      <span class="tr">Lezzetler</span>
+      <span class="en">Flavours</span>
+    </div>
+    <h2 class="section-title">
+      <span class="tr">Menü</span>
+      <span class="en">Menu</span>
+    </h2>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;">
+    <div>
+      <div class="menu-tabs">
+        <button class="menu-tab active" onclick="switchTab('pizza')">Pizza</button>
+        <button class="menu-tab" onclick="switchTab('meze')">Meze</button>
+        <button class="menu-tab" onclick="switchTab('icecek')">
+          <span class="tr">İçecek</span><span class="en">Drinks</span>
+        </button>
+        <button class="menu-tab" onclick="switchTab('tatli')">
+          <span class="tr">Tatlı</span><span class="en">Dessert</span>
+        </button>
+      </div>
+      <div class="menu-items">
+        <div class="menu-category active" id="tab-pizza">
+          <div class="menu-cat-title">
+            <span class="tr">Odun Fırını Pizzalar</span>
+            <span class="en">Wood-Fired Pizzas</span>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">Margherita Classica <span class="item-badge">Vegan</span></div>
+              <div class="item-desc"><span class="tr">San Marzano domates, buffalo mozzarella, taze fesleğen</span><span class="en">San Marzano tomato, buffalo mozzarella, fresh basil</span></div>
+            </div>
+            <div class="item-price">$18</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">
+                <span class="tr">Kuzu Döner Pizza <span class="item-badge">En Çok Satan</span></span>
+                <span class="en">Lamb Döner Pizza <span class="item-badge">Best Seller</span></span>
+              </div>
+              <div class="item-desc"><span class="tr">Izgara kuzu, sumak soğan, yoğurt sos, maydanoz</span><span class="en">Grilled lamb, sumac onion, yogurt sauce, parsley</span></div>
+            </div>
+            <div class="item-price">$24</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Kavurmalı Mantar</span><span class="en">Sautéed Mushroom</span></div>
+              <div class="item-desc"><span class="tr">Truffle yağı, porcini, karamelize sarımsak, ricotta</span><span class="en">Truffle oil, porcini, caramelised garlic, ricotta</span></div>
+            </div>
+            <div class="item-price">$22</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Ahtapot & Nar</span><span class="en">Octopus & Pomegranate</span></div>
+              <div class="item-desc"><span class="tr">Izgaralanmış ahtapot, nar ekşisi, roka, pecorino</span><span class="en">Grilled octopus, pomegranate molasses, rocket, pecorino</span></div>
+            </div>
+            <div class="item-price">$26</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Pastırmalı Beyaz</span><span class="en">Cured Beef White</span></div>
+              <div class="item-desc"><span class="tr">Ev yapımı pastırma, kaşar peyniri, kırmızı biber</span><span class="en">House-cured pastırma, kaşar cheese, red pepper</span></div>
+            </div>
+            <div class="item-price">$23</div>
+          </div>
+        </div>
+        <div class="menu-category" id="tab-meze">
+          <div class="menu-cat-title">
+            <span class="tr">Sıcak & Soğuk Mezeler</span>
+            <span class="en">Hot & Cold Meze</span>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">
+                <span class="tr">Sigara Böreği <span class="item-badge">Şef Seçimi</span></span>
+                <span class="en">Crispy Börek <span class="item-badge">Chef's Pick</span></span>
+              </div>
+              <div class="item-desc"><span class="tr">Ev yapımı yufka, beyaz peynir, dereotu</span><span class="en">House yufka, white cheese, dill</span></div>
+            </div>
+            <div class="item-price">$12</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Tarama Balık Ezmesi</span><span class="en">Tarama Dip</span></div>
+              <div class="item-desc"><span class="tr">Levrek havyarı, zeytinyağı, limon kabuğu rendesi</span><span class="en">Sea bass roe, olive oil, lemon zest</span></div>
+            </div>
+            <div class="item-price">$16</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Karides Güveç</span><span class="en">Shrimp Casserole</span></div>
+              <div class="item-desc"><span class="tr">Tereyağı, sarımsak, domates, feta peyniri, kekik</span><span class="en">Butter, garlic, tomato, feta cheese, thyme</span></div>
+            </div>
+            <div class="item-price">$19</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Ezme Tabağı</span><span class="en">Dip Platter</span></div>
+              <div class="item-desc"><span class="tr">Hummus, acı ezme, haydari, patlıcan soslu</span><span class="en">Hummus, spicy ezme, haydari, smoked aubergine</span></div>
+            </div>
+            <div class="item-price">$14</div>
+          </div>
+        </div>
+        <div class="menu-category" id="tab-icecek">
+          <div class="menu-cat-title">
+            <span class="tr">İçecekler & Kokteyller</span>
+            <span class="en">Drinks & Cocktails</span>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">Rakı Negroni</div>
+              <div class="item-desc"><span class="tr">Yeni Rakı, Campari, tatlı vermut, anason bitti</span><span class="en">Yeni Rakı, Campari, sweet vermouth, anise finish</span></div>
+            </div>
+            <div class="item-price">$16</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">Ayran Sour <span class="item-badge">
+                <span class="tr">İmza</span><span class="en">Signature</span>
+              </span></div>
+              <div class="item-desc"><span class="tr">Arak, taze ayran, limon, nane, köpüklü su</span><span class="en">Arak, fresh ayran, lemon, mint, sparkling water</span></div>
+            </div>
+            <div class="item-price">$15</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">Yeni Rakı 35cl</div>
+              <div class="item-desc"><span class="tr">Buz ve su servisiyle</span><span class="en">Served with ice and water</span></div>
+            </div>
+            <div class="item-price">$14</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Türk Şarapları</span><span class="en">Turkish Wines</span></div>
+              <div class="item-desc">Kavaklidere · Pasaeli · Urla</div>
+            </div>
+            <div class="item-price">$12+</div>
+          </div>
+        </div>
+        <div class="menu-category" id="tab-tatli">
+          <div class="menu-cat-title">
+            <span class="tr">Tatlılar</span>
+            <span class="en">Desserts</span>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name">
+                <span class="tr">Fıstıklı Künefe <span class="item-badge">Şef Seçimi</span></span>
+                <span class="en">Pistachio Künefe <span class="item-badge">Chef's Pick</span></span>
+              </div>
+              <div class="item-desc"><span class="tr">Taze peynir, antep fıstığı, gül suyu şerbeti</span><span class="en">Fresh curd, Antep pistachios, rose-water syrup</span></div>
+            </div>
+            <div class="item-price">$13</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Kaymak & Bal</span><span class="en">Clotted Cream & Honey</span></div>
+              <div class="item-desc"><span class="tr">Ev yapımı kaymak, kestane balı, ceviz, brioche</span><span class="en">House kaymak, chestnut honey, walnuts, brioche</span></div>
+            </div>
+            <div class="item-price">$11</div>
+          </div>
+          <div class="menu-item">
+            <div class="item-info">
+              <div class="item-name"><span class="tr">Çikolatalı Lava</span><span class="en">Chocolate Lava</span></div>
+              <div class="item-desc"><span class="tr">Damla sakızlı dondurma, limon kabuğu rendesi</span><span class="en">Mastic ice cream, lemon zest</span></div>
+            </div>
+            <div class="item-price">$12</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="menu-sticky">
+        <div style="background: var(--smoke); border: 1px solid var(--border); padding: 48px; position: relative; overflow: hidden;">
+          <div style="position:absolute;top:-20px;right:-10px;font-family:'Bebas Neue',sans-serif;font-size:8rem;color:rgba(201,168,76,0.06);line-height:1;pointer-events:none;">MENÜ</div>
+          <div class="section-label">
+            <span class="tr">Sipariş</span><span class="en">Order</span>
+          </div>
+          <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;margin-bottom:16px;">
+            <span class="tr">Sofrana<br>Getir</span>
+            <span class="en">Bring It<br>To You</span>
+          </h3>
+          <p style="font-size:0.88rem;color:var(--text-soft);line-height:1.8;margin-bottom:32px;">
+            <span class="tr">Restoranda ya da eve teslim — tüm lezzetler kapına kadar gelsin.</span>
+            <span class="en">Dine in or delivered — all flavours, straight to your door.</span>
+          </p>
+          <a href="#siparis" class="btn-primary" style="display:block;text-align:center;margin-bottom:12px;">
+            <span class="tr">Online Sipariş Ver</span><span class="en">Order Online</span>
+          </a>
+          <a href="#rezervasyon" class="btn-ghost" style="display:block;text-align:center;">
+            <span class="tr">Masa Rezervasyonu</span><span class="en">Reserve a Table</span>
+          </a>
+          <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border);">
+            <p style="font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-soft);margin-bottom:12px;">
+              <span class="tr">İndirimli Saatler</span><span class="en">Happy Hours</span>
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                <span style="color:var(--text-soft);"><span class="tr">Sal–Per 15:00–18:00</span><span class="en">Tue–Thu 3–6pm</span></span>
+                <span style="color:var(--gold);font-weight:500;"><span class="tr">%20 İndirim</span><span class="en">20% Off</span></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                <span style="color:var(--text-soft);"><span class="tr">Online Siparişte</span><span class="en">Online Orders</span></span>
+                <span style="color:var(--gold);font-weight:500;"><span class="tr">%15 İndirim</span><span class="en">15% Off</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:2px;background:var(--mist);border:1px solid var(--border);padding:32px;display:flex;gap:16px;align-items:center;">
+          <span style="font-size:1.5rem;">📞</span>
+          <div>
+            <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-soft);margin-bottom:4px;">
+              <span class="tr">Rezervasyon Hattı</span><span class="en">Reservations</span>
+            </p>
+            <p style="font-size:1.1rem;font-weight:500;color:var(--gold);">(305) 555-0192</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="events-inner">
+    <div class="events-header reveal">
+      <div>
+        <div class="section-label"><span class="tr">Program</span><span class="en">Schedule</span></div>
+        <h2 class="section-title">
+          <span class="tr">Etkinlikler<br>& Geceler</span>
+          <span class="en">Events<br>& Nights</span>
+        </h2>
+      </div>
+      <p style="max-width:360px;color:var(--text-soft);font-size:0.9rem;line-height:1.8;">
+        <span class="tr">Her Cuma, Cumartesi ve Pazar akşamı sahne açılıyor. Türk pop, Balkan, Latin, 80s ve özel temalı geceler.</span>
+        <span class="en">The stage opens every Friday, Saturday and Sunday evening. Turkish pop, Balkan, Latin, 80s and themed special nights.</span>
+      </p>
+    </div>
+  </div>
+  <div class="dj-marquee">
+    <div class="dj-marquee-track">
+      <span>🎵 <em><span class="tr">Türk Pop Gecesi</span><span class="en">Turkish Pop Night</span></em></span>
+      <span>🎵 <em>Balkan Fiesta</em></span>
+      <span>🎵 <em>Latin Night</em></span>
+      <span>🎵 <em><span class="tr">80s Klasikleri</span><span class="en">80s Classics</span></em></span>
+      <span>🎵 <em>Akdeniz Vibes</em></span>
+      <span>🎵 <em><span class="tr">Özel Davet</span><span class="en">Special Event</span></em></span>
+      <span>🎵 <em><span class="tr">Türk Pop Gecesi</span><span class="en">Turkish Pop Night</span></em></span>
+      <span>🎵 <em>Balkan Fiesta</em></span>
+      <span>🎵 <em>Latin Night</em></span>
+      <span>🎵 <em><span class="tr">80s Klasikleri</span><span class="en">80s Classics</span></em></span>
+      <span>🎵 <em>Akdeniz Vibes</em></span>
+      <span>🎵 <em><span class="tr">Özel Davet</span><span class="en">Special Event</span></em></span>
+    </div>
+  </div>
+  <div class="events-inner">
+    <div class="events-grid reveal">
+      <div class="event-featured">
+        <div class="event-date">06</div>
+        <div class="event-month">
+          <span class="tr">Haziran 2026 · Cumartesi</span>
+          <span class="en">June 2026 · Saturday</span>
+        </div>
+        <div class="event-name">Balkan Fiesta Night</div>
+        <div class="event-desc">
+          <span class="tr">DJ Yavuz ile Balkan ritimlerinin zirve gecesi. Turbofolk, Balkan brass, ve Türk pop karışımı — tam gaz bir gece.</span>
+          <span class="en">The peak night of Balkan rhythms with DJ Yavuz. Turbofolk, Balkan brass and Turkish pop — a night at full throttle.</span>
+        </div>
+        <div class="event-meta">
+          <div class="event-meta-item">
+            <strong>21:30</strong>
+            <span class="tr">Başlangıç</span><span class="en">Start</span>
+          </div>
+          <div class="event-meta-item">
+            <strong>02:00</strong>
+            <span class="tr">Kapanış</span><span class="en">Close</span>
+          </div>
+          <div class="event-meta-item">
+            <strong><span class="tr">Ücretsiz</span><span class="en">Free</span></strong>
+            <span class="tr">Giriş</span><span class="en">Entry</span>
+          </div>
+        </div>
+        <a href="#rezervasyon" class="btn-primary">
+          <span class="tr">Bu Gece için Rezervasyon</span>
+          <span class="en">Reserve for This Night</span>
+        </a>
+      </div>
+      <div class="event-list">
+        <div class="event-item">
+          <div class="event-item-date"><span class="tr">Paz 7 Haz · 20:00</span><span class="en">Sun Jun 7 · 8pm</span></div>
+          <div class="event-item-name"><span class="tr">Türk Pop & Arabesk Akşamı</span><span class="en">Turkish Pop & Arabesk Evening</span></div>
+          <div class="event-item-type"><span class="tr">DJ Set · Açık Sahne</span><span class="en">DJ Set · Open Stage</span></div>
+        </div>
+        <div class="event-item">
+          <div class="event-item-date"><span class="tr">Cum 12 Haz · 21:00</span><span class="en">Fri Jun 12 · 9pm</span></div>
+          <div class="event-item-name">Latin Tropical Night</div>
+          <div class="event-item-type"><span class="tr">DJ Set · Salsa Dersi</span><span class="en">DJ Set · Salsa Lesson</span></div>
+        </div>
+        <div class="event-item">
+          <div class="event-item-date"><span class="tr">Cts 13 Haz · 21:30</span><span class="en">Sat Jun 13 · 9:30pm</span></div>
+          <div class="event-item-name">80s & 90s Flashback</div>
+          <div class="event-item-type"><span class="tr">Tema Gecesi · Kostüm</span><span class="en">Theme Night · Costume</span></div>
+        </div>
+        <div class="event-item">
+          <div class="event-item-date"><span class="tr">Paz 14 Haz · 20:00</span><span class="en">Sun Jun 14 · 8pm</span></div>
+          <div class="event-item-name"><span class="tr">Göbek Dansı Show</span><span class="en">Belly Dance Show</span></div>
+          <div class="event-item-type"><span class="tr">Canlı Dans · DJ Yavuz</span><span class="en">Live Dance · DJ Yavuz</span></div>
+        </div>
+        <div class="event-item" style="background: rgba(201,168,76,0.06);">
+          <div class="event-item-date" style="color:var(--ember);">🎊 <span class="tr">Özel</span><span class="en">Private</span></div>
+          <div class="event-item-name"><span class="tr">Özel Etkinlik Rezervasyonu</span><span class="en">Private Event Booking</span></div>
+          <div class="event-item-type"><span class="tr">Doğum günü · Kutlama · Kurumsal</span><span class="en">Birthday · Celebration · Corporate</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DJ PROFILE -->
+<section id="dj-profile">
+  <div class="dj-visual reveal">
+    <div class="dj-card-bg"></div>
+    <div class="dj-card-main">
+      <div class="vinyl-icon">
+        <div class="vinyl-inner"></div>
+      </div>
+      <div class="dj-role">Resident DJ · Miami</div>
+      <div class="dj-name">DJ YAVUZ</div>
+      <div class="dj-genres">
+        <span class="genre-tag">Türk Pop</span>
+        <span class="genre-tag">Balkan</span>
+        <span class="genre-tag">Latin</span>
+        <span class="genre-tag">80s</span>
+        <span class="genre-tag"><span class="tr">Akdeniz</span><span class="en">Mediterranean</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="dj-info reveal">
+    <div class="section-label"><span class="tr">Sahne</span><span class="en">On Stage</span></div>
+    <h2 class="section-title">
+      <span class="tr">Geceye<br>Ruh Katan</span>
+      <span class="en">The Soul<br>of the Night</span>
+    </h2>
+    <p class="section-body">
+      <span class="tr">DJ Yavuz, Akdeniz ve Balkan müziğinin özgün sesini Türk pop ve Latin ritimleriyle harmanlayan Miami'nin en çok tercih edilen resident DJ'i.</span>
+      <span class="en">DJ Yavuz blends the authentic sound of Mediterranean and Balkan music with Turkish pop and Latin rhythms — Miami's most sought-after resident DJ.</span>
+    </p>
+    <p class="section-body" style="margin-top: 16px;">
+      <span class="tr">Göbek dansı performansları ve canlı vokal aktlarına da tam destek veriyor. Sofra doluyor, müzik başlıyor.</span>
+      <span class="en">Full support for belly dance performances and live vocal acts. The table fills, the music starts.</span>
+    </p>
+    <div class="dj-highlight">
+      <div class="dj-stat"><div class="dj-stat-num">5+</div><div class="dj-stat-lbl"><span class="tr">Yıl</span><span class="en">Years</span></div></div>
+      <div class="dj-stat"><div class="dj-stat-num">200+</div><div class="dj-stat-lbl"><span class="tr">Gece</span><span class="en">Nights</span></div></div>
+      <div class="dj-stat"><div class="dj-stat-num">10+</div><div class="dj-stat-lbl"><span class="tr">Mekan</span><span class="en">Venues</span></div></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="#events" class="btn-primary">
+        <span class="tr">Program Gör</span><span class="en">See Schedule</span>
+      </a>
+      <a href="mailto:booking@pizzarya.com" class="btn-ghost">Booking</a>
+    </div>
+  </div>
+</section>
+
+<!-- REZERVASYON -->
+<section id="rezervasyon">
+  <div class="rezv-grid">
+    <div class="rezv-info reveal">
+      <div class="section-label"><span class="tr">Masa</span><span class="en">Table</span></div>
+      <h2 class="section-title">
+        <span class="tr">Rezervasyon<br>Yap</span>
+        <span class="en">Make a<br>Reservation</span>
+      </h2>
+      <p class="section-body">
+        <span class="tr">DJ gecelerinde erken rezervasyon şart! Özel kutlamalar, kurumsal etkinlikler ve doğum günleri için VIP paketlerimiz mevcut.</span>
+        <span class="en">Early reservations essential on DJ nights! VIP packages available for celebrations, corporate events and birthdays.</span>
+      </p>
+      <div class="rezv-perks">
+        <div class="rezv-perk">
+          <div class="rezv-perk-icon">★</div>
+          <div class="rezv-perk-text">
+            <strong><span class="tr">VIP Masa Seçimi</span><span class="en">VIP Table Selection</span></strong>
+            <span><span class="tr">Sahneye yakın özel masalar rezervasyon ile ayrılıyor</span><span class="en">Premium stage-side tables reserved exclusively for you</span></span>
+          </div>
+        </div>
+        <div class="rezv-perk">
+          <div class="rezv-perk-icon">★</div>
+          <div class="rezv-perk-text">
+            <strong><span class="tr">Özel Kutlama Paketi</span><span class="en">Celebration Package</span></strong>
+            <span><span class="tr">Doğum günü pastası, şampanya ve kişiselleştirilmiş menü dahil</span><span class="en">Birthday cake, champagne and personalised menu included</span></span>
+          </div>
+        </div>
+        <div class="rezv-perk">
+          <div class="rezv-perk-icon">★</div>
+          <div class="rezv-perk-text">
+            <strong><span class="tr">Anında Onay</span><span class="en">Instant Confirmation</span></strong>
+            <span><span class="tr">Rezervasyon talebi 2 saat içinde onaylanır</span><span class="en">Reservation request confirmed within 2 hours</span></span>
+          </div>
+        </div>
+        <div class="rezv-perk">
+          <div class="rezv-perk-icon">★</div>
+          <div class="rezv-perk-text">
+            <strong><span class="tr">Ücretsiz İptal</span><span class="en">Free Cancellation</span></strong>
+            <span><span class="tr">24 saat öncesine kadar ücretsiz iptal imkânı</span><span class="en">Free cancellation up to 24 hours before</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay: 0.2s">
+      <div class="rezv-form">
+        <div class="form-title">
+          <span class="tr">Masa Talebi</span>
+          <span class="en">Table Request</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label"><span class="tr">Ad Soyad</span><span class="en">Full Name</span></label>
+            <input type="text" class="form-input" placeholder="—">
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="tr">Telefon</span><span class="en">Phone</span></label>
+            <input type="tel" class="form-input" placeholder="+1 (305) 000-0000">
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="tr">Tarih</span><span class="en">Date</span></label>
+            <input type="date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="tr">Saat</span><span class="en">Time</span></label>
+            <select class="form-select">
+              <option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="tr">Kişi Sayısı</span><span class="en">Party Size</span></label>
+            <select class="form-select">
+              <option><span class="tr">1–2 kişi</span><span class="en">1–2 guests</span></option>
+              <option><span class="tr">3–4 kişi</span><span class="en">3–4 guests</span></option>
+              <option><span class="tr">5–6 kişi</span><span class="en">5–6 guests</span></option>
+              <option><span class="tr">7–10 kişi</span><span class="en">7–10 guests</span></option>
+              <option><span class="tr">10+ (Özel)</span><span class="en">10+ (Private)</span></option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="tr">Özel Durum</span><span class="en">Occasion</span></label>
+            <select class="form-select">
+              <option><span class="tr">Normal Rezervasyon</span><span class="en">Standard</span></option>
+              <option><span class="tr">Doğum Günü</span><span class="en">Birthday</span></option>
+              <option><span class="tr">Yıldönümü</span><span class="en">Anniversary</span></option>
+              <option><span class="tr">Kurumsal</span><span class="en">Corporate</span></option>
+              <option><span class="tr">DJ Gecesi</span><span class="en">DJ Night</span></option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label class="form-label"><span class="tr">Notlar</span><span class="en">Notes</span></label>
+            <textarea class="form-textarea" placeholder="—"></textarea>
+          </div>
+        </div>
+        <button class="form-btn" id="resvBtn" onclick="handleReservation()">
+          <span class="tr">Rezervasyon Talebi Gönder</span>
+          <span class="en">Send Reservation Request</span>
+        </button>
+        <p class="form-note">
+          <span class="tr">2 saat içinde onay için arayacağız • Ücretsiz iptal</span>
+          <span class="en">We'll call to confirm within 2 hours • Free cancellation</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ONLINE SIPARIS -->
+<section id="siparis">
+  <div class="siparis-header reveal">
+    <div class="section-label">
+      <span class="tr">Teslimat</span><span class="en">Delivery</span>
+    </div>
+    <h2 class="section-title">
+      <span class="tr">Online Sipariş</span><span class="en">Order Online</span>
+    </h2>
+    <p style="color:var(--text-soft);font-size:0.95rem;line-height:1.8;max-width:460px;margin:0 auto;">
+      <span class="tr">Odun fırını pizzalar ve meyhane lezzetleri kapınıza kadar. Miami içi 45 dk teslimat.</span>
+      <span class="en">Wood-fired pizzas and Mediterranean meze, delivered to your door. 45-minute delivery across Miami.</span>
+    </p>
+  </div>
+  <div class="order-steps">
+    <div class="order-step reveal">
+      <span class="step-num">01</span>
+      <span class="step-icon">🛒</span>
+      <div class="step-title"><span class="tr">Menüden Seç</span><span class="en">Choose Items</span></div>
+      <p class="step-desc"><span class="tr">Pizza, meze, içecek — istediğin her şeyi sepetine ekle. Minimum sipariş yok.</span><span class="en">Pizza, meze, drinks — add anything you want. No minimum order.</span></p>
+    </div>
+    <div class="order-step reveal" style="transition-delay:0.1s">
+      <span class="step-num">02</span>
+      <span class="step-icon">📍</span>
+      <div class="step-title"><span class="tr">Adres Gir</span><span class="en">Enter Address</span></div>
+      <p class="step-desc"><span class="tr">Miami içi tüm adresler geçerli. Teslimat süresi anlık takip ile.</span><span class="en">All Miami addresses eligible. Real-time tracking available.</span></p>
+    </div>
+    <div class="order-step reveal" style="transition-delay:0.2s">
+      <span class="step-num">03</span>
+      <span class="step-icon">💳</span>
+      <div class="step-title"><span class="tr">Öde</span><span class="en">Pay</span></div>
+      <p class="step-desc"><span class="tr">Kart, Apple Pay, Google Pay. Güvenli ödeme sistemi.</span><span class="en">Card, Apple Pay, Google Pay. Secure checkout.</span></p>
+    </div>
+    <div class="order-step reveal" style="transition-delay:0.3s">
+      <span class="step-num">04</span>
+      <span class="step-icon">🚀</span>
+      <div class="step-title"><span class="tr">Teslim Al</span><span class="en">Receive</span></div>
+      <p class="step-desc"><span class="tr">Ortalama 35–45 dakika. Sıcak, taze, hızlı.</span><span class="en">Average 35–45 minutes. Hot, fresh, fast.</span></p>
+    </div>
+  </div>
+  <div class="order-promo reveal">
+    <div class="promo-text">
+      <strong>
+        <span class="tr">İlk Online Siparişte %15 İndirim</span>
+        <span class="en">15% Off Your First Online Order</span>
+      </strong>
+      <p>
+        <span class="tr">PizzArYa15 kodunu kullan. Minimum sipariş $30. Süre sınırlı.</span>
+        <span class="en">Use code PizzArYa15. Minimum order $30. Limited time.</span>
+      </p>
+    </div>
+    <a href="#" class="btn-white" onclick="handleOrder(event)">
+      <span class="tr">Şimdi Sipariş Ver</span>
+      <span class="en">Order Now</span>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">
+        <span class="p1">Pizz</span><span class="p2">Ar</span><span class="p3">Ya</span>
+      </a>
+      <p class="footer-tagline">
+        <span class="tr">"Pizza. Meyhane. Müzik. Her gece farklı bir deneyim."</span>
+        <span class="en">"Pizza. Taverna. Music. A different experience every night."</span>
+      </p>
+      <div class="social-links">
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">fb</a>
+        <a href="#" class="social-link">yt</a>
+        <a href="#" class="social-link">sp</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title"><span class="tr">Menü</span><span class="en">Menu</span></div>
+      <ul class="footer-links">
+        <li><a href="#menu">Pizza</a></li>
+        <li><a href="#menu">Meze</a></li>
+        <li><a href="#menu"><span class="tr">İçecekler</span><span class="en">Drinks</span></a></li>
+        <li><a href="#menu"><span class="tr">Tatlılar</span><span class="en">Desserts</span></a></li>
+        <li><a href="#siparis"><span class="tr">Online Sipariş</span><span class="en">Order Online</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title"><span class="tr">Mekan</span><span class="en">Venue</span></div>
+      <ul class="footer-links">
+        <li><a href="#concept"><span class="tr">Hikayemiz</span><span class="en">Our Story</span></a></li>
+        <li><a href="#events"><span class="tr">Etkinlikler</span><span class="en">Events</span></a></li>
+        <li><a href="#dj-profile">DJ Yavuz</a></li>
+        <li><a href="#rezervasyon"><span class="tr">Rezervasyon</span><span class="en">Reservations</span></a></li>
+        <li><a href="mailto:booking@pizzarya.com">Booking</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title"><span class="tr">İletişim</span><span class="en">Contact</span></div>
+      <p class="footer-address">
+        1234 Brickell Ave<br>
+        Miami, FL 33131<br><br>
+        (305) 555-0192<br>
+        hello@pizzarya.com<br><br>
+        <span class="tr">Sal–Per: 12:00 – 23:00<br>Cum–Paz: 12:00 – 02:00</span>
+        <span class="en">Tue–Thu: 12pm – 11pm<br>Fri–Sun: 12pm – 2am</span>
+      </p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 PizzArYa Miami. <span class="tr">Tüm hakları saklıdır.</span><span class="en">All rights reserved.</span></p>
+    <p class="footer-copy" style="color:rgba(154,143,126,0.5);">Designed by DJ Yavuz Studio</p>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+
+  // Scroll nav
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Menu tabs
+  function switchTab(tab) {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-category').forEach(c => c.classList.remove('active'));
+    document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  // Language
+  function setLang(l) {
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('lang', l === 'tr' ? 'tr' : 'en');
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[onclick="setLang('${l}')"]`).classList.add('active');
+    try { localStorage.setItem('lang', l); } catch(e) {}
+  }
+  (function() { try { const s = localStorage.getItem('lang'); if (s) setLang(s); } catch(e) {} })();
+
+  // Mobile menu
+  function toggleMenu() {
+    const links = document.querySelector('.nav-links');
+    if (links.style.display === 'flex') {
+      links.style.display = 'none';
+    } else {
+      links.style.cssText = 'display:flex;flex-direction:column;position:fixed;top:60px;left:0;right:0;background:rgba(10,8,4,0.98);padding:32px;gap:24px;border-bottom:1px solid rgba(201,168,76,0.2);z-index:99;backdrop-filter:blur(12px);';
+    }
+  }
+
+  // Reservation
+  function handleReservation() {
+    const btn = document.getElementById('resvBtn');
+    const lang = document.documentElement.getAttribute('data-lang');
+    btn.textContent = lang === 'tr' ? '✓ Talebiniz Alındı! Kısa sürede dönüş yapacağız.' : '✓ Request received! We\'ll be in touch shortly.';
+    btn.style.background = '#2a6b3a';
+    setTimeout(() => { btn.innerHTML = lang === 'tr' ? '<span class="tr">Rezervasyon Talebi Gönder</span>' : '<span class="en">Send Reservation Request</span>'; btn.style.background = ''; }, 4000);
+  }
+
+  // Order
+  function handleOrder(e) {
+    e.preventDefault();
+    const btn = e.target;
+    const lang = document.documentElement.getAttribute('data-lang');
+    btn.textContent = lang === 'tr' ? 'Yükleniyor...' : 'Loading...';
+    setTimeout(() => {
+      document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => { btn.innerHTML = lang === 'tr' ? '<span class="tr">Şimdi Sipariş Ver</span>' : '<span class="en">Order Now</span>'; }, 2000);
+    }, 1000);
+  }
+</script>
+</body>
+</html>
